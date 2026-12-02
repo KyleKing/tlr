@@ -201,9 +201,7 @@ def _refresh_pylon(con: duckdb.DuckDBPyConnection, config: TlrConfig) -> int:
     end = datetime.now(UTC).replace(tzinfo=None)
     while True:
         start = end - timedelta(days=365)
-        result = pylon.fetch_issues(
-            client, config.pylon, start=start, end=end, status_categories=status_categories
-        )
+        result = pylon.fetch_issues(client, config.pylon, start=start, end=end, status_categories=status_categories)
         store.upsert_pylon_issues(con, result.issues, source='pylon')
         store.upsert_pylon_issue_labels(con, result.labels, source='pylon')
         rows += result.issues.height

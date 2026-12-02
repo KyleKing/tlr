@@ -35,6 +35,5 @@ def sections_to_markdown(sections: list[tuple[str, pl.DataFrame | str]], *, leve
     """Render titled frames as consecutive markdown sections; a `str` body emits verbatim."""
     prefix = '#' * level
     return '\n\n'.join(
-        f'{prefix} {title}\n\n{body if isinstance(body, str) else frame_to_markdown(body)}'
-        for title, body in sections
+        f'{prefix} {title}\n\n{body if isinstance(body, str) else frame_to_markdown(body)}' for title, body in sections
     )

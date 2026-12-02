@@ -321,9 +321,9 @@ def with_linear_matches(
         open_rows = matched.filter(pl.col('id').is_in(open_ids)).sort('identifier')
         labels: list[str] = []
         for row in open_rows.iter_rows(named=True):
-            label = f"[{row['identifier']}]({row['url']})" if row.get('url') else row['identifier']
+            label = f'[{row["identifier"]}]({row["url"]})' if row.get('url') else row['identifier']
             if row['state_name']:
-                label += f" ({row['state_name']})"
+                label += f' ({row["state_name"]})'
             labels.append(label)
         open_labels.append(', '.join(labels))
         closed_counts.append(matched.height - open_rows.height)
