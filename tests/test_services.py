@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import polars as pl
@@ -383,6 +383,7 @@ def test_alarms_reports_sections_and_linear_matches(
 ) -> None:
     config = tmp_path / 'alarms.toml'
     config.write_text(_ALARMS_TOML, encoding='utf-8')
+    fired_at = (datetime.now(UTC) - timedelta(days=1)).replace(tzinfo=None)
     monkeypatch.setattr(
         'tlr.sources.alarms.fetch_alarms',
         _fake_fetch(
@@ -391,7 +392,7 @@ def test_alarms_reports_sections_and_linear_matches(
                     'env': 'prod',
                     'name': 'svc-prod-api-5xx-critical',
                     'state': 'ALARM',
-                    'state_updated': datetime(2026, 10, 7, tzinfo=UTC).replace(tzinfo=None),
+                    'state_updated': fired_at,
                     'namespace': None,
                     'metric_name': None,
                 },
@@ -400,7 +401,7 @@ def test_alarms_reports_sections_and_linear_matches(
                 {
                     'env': 'prod',
                     'alarm_name': 'svc-prod-api-5xx-critical',
-                    'occurred_at': datetime(2026, 10, 7, tzinfo=UTC).replace(tzinfo=None),
+                    'occurred_at': fired_at,
                     'from_state': 'OK',
                     'to_state': 'ALARM',
                 },
