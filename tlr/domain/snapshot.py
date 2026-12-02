@@ -28,7 +28,7 @@ import polars as pl
 
 from tlr.config import SlaConfig
 from tlr.domain.backlog import _open_at as _pylon_open_at
-from tlr.domain.backlog import close_time
+from tlr.domain.backlog import close_time, resolved_between
 from tlr.store import PYLON_LABEL_KIND_TAG
 
 LINEAR_PRIORITY_LABELS: Final[dict[int, str]] = {1: 'Urgent', 2: 'High', 3: 'Medium', 4: 'Low', 0: 'None'}
@@ -206,7 +206,7 @@ def linear_oldest_open(
     """The `limit` oldest open Linear issues per priority, ordered Urgent, High, Medium, Low, None."""
     open_now = _linear_open_at(issues, now, closed_like_state_names).with_columns(
         _linear_priority_label().alias('priority'),
-        (pl.lit(now) - pl.col('created_at')).dt.total_days().cast(pl.Int64).alias('age_days'),
+        _age_days(now),
     )
     if open_now.is_empty():
         return open_now.select(list(_OLDEST_LINEAR_SCHEMA))
@@ -360,14 +360,14 @@ def pylon_priority_breakdown(
     return _priority_breakdown(current, previous, 'priority', order)
 
 
+def _age_days(now: datetime) -> pl.Expr:
+    return (pl.lit(now) - pl.col('created_at')).dt.total_days().cast(pl.Int64).alias('age_days')
+
+
 def pylon_created_resolved(pylon_issues: pl.DataFrame, *, window_start: datetime, window_end: datetime) -> pl.DataFrame:
     """Count Pylon issues created, and resolved, in `[window_start, window_end)`."""
     created = pylon_issues.filter((pl.col('created_at') >= window_start) & (pl.col('created_at') < window_end)).height
-    resolved = pylon_issues.filter(
-        pl.col('resolution_time').is_not_null()
-        & (pl.col('resolution_time') >= window_start)
-        & (pl.col('resolution_time') < window_end),
-    ).height
+    resolved = pylon_issues.filter(resolved_between(window_start, window_end)).height
     return pl.DataFrame([{'created': created, 'resolved': resolved}], schema=_CREATED_RESOLVED_SCHEMA)
 
 
@@ -375,7 +375,7 @@ def pylon_oldest_open(pylon_issues: pl.DataFrame, *, now: datetime, limit: int =
     """The `limit` oldest currently-open Pylon issues, oldest first."""
     open_now = _pylon_open_at(pylon_issues, now).with_columns(
         pl.col('priority').fill_null('none'),
-        (pl.lit(now) - pl.col('created_at')).dt.total_days().cast(pl.Int64).alias('age_days'),
+        _age_days(now),
     )
     return open_now.sort('age_days', descending=True).head(limit).select(list(_OLDEST_PYLON_SCHEMA))
 
@@ -406,7 +406,7 @@ def pylon_over_sla(
 ) -> pl.DataFrame:
     """The `top_n` open Pylon issues past their priority's SLA target, oldest overage first."""
     open_now = _pylon_open_at(pylon_issues, now).with_columns(
-        (pl.lit(now) - pl.col('created_at')).dt.total_days().cast(pl.Int64).alias('age_days'),
+        _age_days(now),
     )
     if open_now.is_empty() or not sla.target_days_by_priority:
         return pl.DataFrame(schema=_OVER_SLA_SCHEMA)

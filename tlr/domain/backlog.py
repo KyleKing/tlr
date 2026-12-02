@@ -64,6 +64,11 @@ def _open_at(issues: pl.DataFrame, at: datetime) -> pl.DataFrame:
     )
 
 
+def resolved_between(window_start: datetime, window_end: datetime) -> pl.Expr:
+    """Select issues resolved in `[window_start, window_end)`."""
+    return pl.col('resolution_time').is_between(window_start, window_end, closed='left')
+
+
 def age_buckets(issues: pl.DataFrame, thresholds: ThresholdsConfig, *, now: datetime) -> pl.DataFrame:
     """Count currently-open tickets older than each configured threshold, with a day-over-day delta.
 
@@ -105,11 +110,7 @@ def close_time(
     `sla.target_days_by_priority` (which defaults empty) reports a null target rather than a
     fabricated one.
     """
-    closed = issues.filter(
-        pl.col('resolution_time').is_not_null()
-        & (pl.col('resolution_time') >= window_start)
-        & (pl.col('resolution_time') < window_end),
-    ).with_columns(
+    closed = issues.filter(resolved_between(window_start, window_end)).with_columns(
         ((pl.col('resolution_time') - pl.col('created_at')).dt.total_seconds() / 86400).alias('_close_days'),
     )
     if closed.is_empty():
@@ -178,11 +179,7 @@ def resolved_split(
     that tlr does not store yet, so this split is only as good as `agent_assignee_ids`: with an
     empty list, every closed ticket counts as human.
     """
-    closed = issues.filter(
-        pl.col('resolution_time').is_not_null()
-        & (pl.col('resolution_time') >= window_start)
-        & (pl.col('resolution_time') < window_end),
-    )
+    closed = issues.filter(resolved_between(window_start, window_end))
     agent_count = closed.filter(pl.col('assignee_id').is_in(agent_assignee_ids)).height
     return pl.DataFrame(
         [
