@@ -17,16 +17,7 @@ from typing import Any
 
 import polars as pl
 
-_MILESTONE_SCOPE_SCHEMA: dict[str, Any] = {
-    'captured_at': pl.Datetime('us'),
-    'project_name': pl.Utf8,
-    'milestone_id': pl.Utf8,
-    'milestone_name': pl.Utf8,
-    'issue_id': pl.Utf8,
-    'issue_identifier': pl.Utf8,
-    'estimate': pl.Float64,
-    'state_name': pl.Utf8,
-}
+from tlr.store import MILESTONE_SCOPE_SCHEMA
 
 _EPOCH = datetime(1970, 1, 1)  # noqa: DTZ001
 
@@ -137,9 +128,9 @@ def build_milestone_scope_frame(
             'state_name': issue.get('status'),
         }
     frame = (
-        pl.DataFrame(list(rows.values()), schema=_MILESTONE_SCOPE_SCHEMA)
+        pl.DataFrame(list(rows.values()), schema=MILESTONE_SCOPE_SCHEMA)
         if rows
-        else pl.DataFrame(schema=_MILESTONE_SCOPE_SCHEMA)
+        else pl.DataFrame(schema=MILESTONE_SCOPE_SCHEMA)
     )
     return frame, dropped_no_milestone
 

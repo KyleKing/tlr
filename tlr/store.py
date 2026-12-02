@@ -401,7 +401,7 @@ _MILESTONE_SCOPE_COLS = (
     'estimate',
     'state_name',
 )
-_MILESTONE_SCOPE_SCHEMA: dict[str, Any] = {
+MILESTONE_SCOPE_SCHEMA: dict[str, Any] = {
     'captured_at': pl.Datetime('us'),
     'project_name': pl.Utf8,
     'milestone_id': pl.Utf8,
@@ -818,7 +818,7 @@ def get_sentry_issues(con: duckdb.DuckDBPyConnection) -> pl.DataFrame:
 
 def get_milestone_scope(con: duckdb.DuckDBPyConnection) -> pl.DataFrame:
     """Return every captured milestone-scope snapshot."""
-    return _query_table(con, 'milestone_scope', _MILESTONE_SCOPE_SCHEMA)
+    return _query_table(con, 'milestone_scope', MILESTONE_SCOPE_SCHEMA)
 
 
 def get_refresh_status(con: duckdb.DuckDBPyConnection) -> pl.DataFrame:
