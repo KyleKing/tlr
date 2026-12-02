@@ -43,7 +43,6 @@ pip-delete-this-directory.txt
 # Unit test / coverage reports
 htmlcov/
 .tox/
-.nox/
 .coverage
 .coverage.*
 .cache
@@ -235,6 +234,9 @@ coverage.json
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Custom Rules
+
+# vale sync target
+.vale/styles
 
 # tlr
 

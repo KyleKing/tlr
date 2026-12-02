@@ -5,6 +5,7 @@ requires = ["uv_build>=0.9.26,<2.0"]
 [dependency-groups]
 dev = [
   "calcipy[recommended]>=6.0.1",
+  "pyright>=1.1.414",
   "pytest-recording>=0.13.4",
   "pytest-xdist>=3.8.0",
   "types-pyyaml>=6.0.12.20260815",
@@ -79,6 +80,7 @@ pythonVersion = "3.13"
 # Docs: https://github.com/charliermarsh/ruff
 # Tip: uv run ruff rule unused-noqa
 line-length = 120
+required-version = ">=0.17.6,<0.18.0"
 target-version = 'py313'
 
 [tool.ruff.format]
@@ -149,7 +151,7 @@ known-first-party = ['tlr']
   'assert', # Use of `assert` detected
   'import-private-name', # Private name import `_<>` from external module
   'missing-return-type-private-function', # Missing return type annotation for private function `test_make_diffable`
-  'missing-return-type-undocumented-public-function', # Missing return type annotation for public function
+  'missing-return-type-public-function', # Missing return type annotation for public function
   'missing-type-function-argument', # Missing type annotation for function argument
   'pytest-missing-fixture-name-underscore', # flake8-pytest-style: fixture does not return
   'too-many-positional-arguments', # Too many positional arguments (6/5)

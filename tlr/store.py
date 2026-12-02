@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -424,7 +424,7 @@ _REFRESH_RUN_SCHEMA: dict[str, Any] = {
 
 
 @contextmanager
-def _transaction(con: duckdb.DuckDBPyConnection) -> Iterator[None]:
+def _transaction(con: duckdb.DuckDBPyConnection) -> Generator[None]:
     """Group statements so a crash mid-write cannot leave a delete without its insert."""
     con.begin()
     try:

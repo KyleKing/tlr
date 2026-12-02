@@ -2,6 +2,6 @@
 
 from pprint import pprint
 
-from tlr.__main__ import main
+import tlr
 
-pprint(locals())  # ruff:ignore[p-print]
+pprint(vars(tlr))  # ruff:ignore[p-print]
