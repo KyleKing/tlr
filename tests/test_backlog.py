@@ -54,23 +54,41 @@ def _issues(*rows: dict[str, object]) -> pl.DataFrame:
     )
 
 
-def test_open_at_instant_excludes_ticket_closed_before_it() -> None:
-    thresholds = ThresholdsConfig(backlog_age_days=[0])
-    closed_before = _issue(
-        id='closed-before',
-        created_at=NOW - timedelta(days=5),
-        resolution_time=NOW - timedelta(hours=1),
+@pytest.mark.parametrize(
+    ('created_offset', 'resolved_offset', 'expected_open'),
+    [
+        (timedelta(hours=-1), None, True),
+        (timedelta(0), None, True),
+        (timedelta(microseconds=1), None, False),
+        (timedelta(days=-5), timedelta(hours=-1), False),
+        (timedelta(days=-5), timedelta(microseconds=-1), False),
+        (timedelta(days=-5), timedelta(0), False),
+        (timedelta(days=-5), timedelta(microseconds=1), True),
+    ],
+    ids=[
+        'created-before',
+        'created-at-instant',
+        'created-after',
+        'closed-before',
+        'closed-just-before',
+        'closed-at-instant',
+        'closed-just-after',
+    ],
+)
+def test_open_at_instant_edges(
+    created_offset: timedelta,
+    resolved_offset: timedelta | None,
+    *,
+    expected_open: bool,
+) -> None:
+    issue = _issue(
+        created_at=NOW + created_offset,
+        resolution_time=None if resolved_offset is None else NOW + resolved_offset,
     )
-    closed_after = _issue(
-        id='closed-after',
-        created_at=NOW - timedelta(days=5),
-        resolution_time=NOW + timedelta(hours=1),
-    )
-    issues = _issues(closed_before, closed_after)
 
-    result = backlog.age_buckets(issues, thresholds, now=NOW)
+    result = backlog._open_at(_issues(issue), NOW)  # noqa: SLF001
 
-    assert result['open_count'].item() == 1
+    assert (result.height == 1) is expected_open
 
 
 def test_age_bucket_delta_nonzero_when_ticket_crosses_boundary_in_last_24_hours() -> None:
