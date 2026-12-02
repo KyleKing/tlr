@@ -265,7 +265,10 @@ def test_time_in_alarm_sums_dwell_between_alarm_and_recovery() -> None:
     transitions = _transitions_frame(
         _transition('prod', 'svc-prod-api-5xx-critical', NOW - timedelta(days=2), 'ALARM'),
         _transition(
-            'prod', 'svc-prod-api-5xx-critical', NOW - timedelta(days=2) + timedelta(minutes=30), 'OK',
+            'prod',
+            'svc-prod-api-5xx-critical',
+            NOW - timedelta(days=2) + timedelta(minutes=30),
+            'OK',
             from_state='ALARM',
         ),
         _transition('prod', 'svc-prod-api-5xx-critical', NOW - timedelta(hours=1), 'ALARM'),

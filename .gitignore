@@ -238,6 +238,10 @@ coverage.json
 # vale sync target
 .vale/styles
 
+# ----------------------------------------------------------------------------------------------------------------------
+# Project Rules (the template never edits below this line)
+# ----------------------------------------------------------------------------------------------------------------------
+
 # tlr
 
 # Real ticket data, snapshots, and caches never enter this public repo

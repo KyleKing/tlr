@@ -4,16 +4,22 @@ requires = ["uv_build>=0.9.26,<2.0"]
 
 [dependency-groups]
 dev = [
-  "calcipy[recommended]>=7.0.0",
-  "pyright>=1.1.414",
   "pytest-recording>=0.15.0",
   "pytest-xdist>=3.8.0",
   "types-pyyaml>=6.0.12.20261122",
 ]
+# Template-owned: `copier update` rewrites this group.
+# Add project dependencies to `dev` above or to `[project].dependencies`.
+# Keep these comments so project edits above merge cleanly.
+template = [
+  "calcipy[recommended]>=7.0.0",
+  "corallium>=2.4.0",
+  "pyright>=1.1.414",
+]
 
 [project]
 authors = [
-  {email = "dev.act.kyle@gmail.com", name = "Kyle King"},
+  { email = "dev.act.kyle@gmail.com", name = "Kyle King" },
 ]
 classifiers = [
   "Development Status :: 1 - Planning",
@@ -169,7 +175,7 @@ in_place = true
 trailing_comma_inline_array = true
 
 [tool.uv]
-default-groups = ["dev"]
+default-groups = ["dev", "template"]
 required-version = ">=0.9.0"
 
 [tool.uv.build-backend]

@@ -1523,6 +1523,7 @@ wheels = [
 name = "tlr"
 version = "0.0.1"
 source = { editable = "." }
+default-groups = ["dev", "template"]
 dependencies = [
     { name = "beartype" },
     { name = "corallium" },
@@ -1535,11 +1536,14 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "calcipy", extra = ["recommended"] },
-    { name = "pyright" },
     { name = "pytest-recording" },
     { name = "pytest-xdist" },
     { name = "types-pyyaml" },
+]
+template = [
+    { name = "calcipy", extra = ["recommended"] },
+    { name = "corallium" },
+    { name = "pyright" },
 ]
 
 [package.metadata]
@@ -1555,11 +1559,14 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "calcipy", extras = ["recommended"], specifier = ">=7.0.0" },
-    { name = "pyright", specifier = ">=1.1.414" },
     { name = "pytest-recording", specifier = ">=0.15.0" },
     { name = "pytest-xdist", specifier = ">=3.8.0" },
     { name = "types-pyyaml", specifier = ">=6.0.12.20261122" },
+]
+template = [
+    { name = "calcipy", extras = ["recommended"], specifier = ">=7.0.0" },
+    { name = "corallium", specifier = ">=2.4.0" },
+    { name = "pyright", specifier = ">=1.1.414" },
 ]
 
 [[package]]
