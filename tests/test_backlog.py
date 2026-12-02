@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 import polars as pl
@@ -191,14 +192,18 @@ def test_resolved_split_by_configured_agent_ids(agent_ids: list[str], expected_a
 
 
 @pytest.mark.parametrize(
-    ('frame', 'int_cols'),
+    ('build', 'int_cols'),
     [
-        (backlog.age_buckets(_issues(_issue()), ThresholdsConfig(), now=NOW), ['open_count', 'day_over_day_delta']),
-        (backlog.stuck_tickets(_issues(_issue()), ThresholdsConfig(), now=NOW), ['stuck_count']),
-        (backlog.week_over_week_created(_issues(_issue()), now=NOW), ['last_7_days', 'prior_7_days', 'delta']),
+        (
+            lambda: backlog.age_buckets(_issues(_issue()), ThresholdsConfig(), now=NOW),
+            ['open_count', 'day_over_day_delta'],
+        ),
+        (lambda: backlog.stuck_tickets(_issues(_issue()), ThresholdsConfig(), now=NOW), ['stuck_count']),
+        (lambda: backlog.week_over_week_created(_issues(_issue()), now=NOW), ['last_7_days', 'prior_7_days', 'delta']),
     ],
 )
-def test_counts_are_integer_dtype(frame: pl.DataFrame, int_cols: list[str]) -> None:
+def test_counts_are_integer_dtype(build: Callable[[], pl.DataFrame], int_cols: list[str]) -> None:
+    frame = build()
     for col in int_cols:
         assert frame[col].dtype == pl.Int64
 
