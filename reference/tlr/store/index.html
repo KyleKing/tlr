@@ -2391,7 +2391,7 @@ mirrored row rather than assuming the store ever fetched the other side.</p>
               <summary>Source code in <code>tlr/store.py</code></summary>
               <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="819 "></span><span class="k">def</span><span class="w"> </span><span class="nf">get_milestone_scope</span><span class="p">(</span><span class="n">con</span><span class="p">:</span> <span class="n">duckdb</span><span class="o">.</span><span class="n">DuckDBPyConnection</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="linenos" data-linenos="820 "></span><span class="w">    </span><span class="sd">"""Return every captured milestone-scope snapshot."""</span>
-<span class="linenos" data-linenos="821 "></span>    <span class="k">return</span> <span class="n">_query_table</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="s1">'milestone_scope'</span><span class="p">,</span> <span class="n">_MILESTONE_SCOPE_SCHEMA</span><span class="p">)</span>
+<span class="linenos" data-linenos="821 "></span>    <span class="k">return</span> <span class="n">_query_table</span><span class="p">(</span><span class="n">con</span><span class="p">,</span> <span class="s1">'milestone_scope'</span><span class="p">,</span> <span class="n">MILESTONE_SCOPE_SCHEMA</span><span class="p">)</span>
 </code></pre></div>
             </details>
     </div>
@@ -2957,7 +2957,7 @@ with <code>source='manual'</code> and must survive every later refresh.</p>
     
       <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.6.0/tablesort.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.7.1/tablesort.min.js"></script>
       
         <script src="../../../_javascript/tables.js"></script>
       

@@ -964,6 +964,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#tlr.domain.backlog.resolved_between" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolved_between
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tlr.domain.backlog.resolved_split" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1570,6 +1581,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#tlr.domain.backlog.resolved_between" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolved_between
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tlr.domain.backlog.resolved_split" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1688,31 +1710,31 @@ rule) subtracted from the count as of <code>now</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>tlr/domain/backlog.py</code></summary>
-              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="67 "></span><span class="k">def</span><span class="w"> </span><span class="nf">age_buckets</span><span class="p">(</span><span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">:</span> <span class="n">ThresholdsConfig</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="n">datetime</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="linenos" data-linenos="68 "></span><span class="w">    </span><span class="sd">"""Count currently-open tickets older than each configured threshold, with a day-over-day delta.</span>
-<span class="linenos" data-linenos="69 "></span>
-<span class="linenos" data-linenos="70 "></span><span class="sd">    Buckets are reported in the order given by `thresholds.backlog_age_days`, unsorted. The delta</span>
-<span class="linenos" data-linenos="71 "></span><span class="sd">    is the same count computed 24 hours earlier (see the module docstring for the reconstruction</span>
-<span class="linenos" data-linenos="72 "></span><span class="sd">    rule) subtracted from the count as of `now`.</span>
-<span class="linenos" data-linenos="73 "></span><span class="sd">    """</span>
-<span class="linenos" data-linenos="74 "></span>    <span class="n">open_now</span> <span class="o">=</span> <span class="n">_open_at</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span>
-<span class="linenos" data-linenos="75 "></span>    <span class="n">open_yesterday</span> <span class="o">=</span> <span class="n">_open_at</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
-<span class="linenos" data-linenos="76 "></span>    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="linenos" data-linenos="77 "></span>    <span class="k">for</span> <span class="n">threshold</span> <span class="ow">in</span> <span class="n">thresholds</span><span class="o">.</span><span class="n">backlog_age_days</span><span class="p">:</span>
-<span class="linenos" data-linenos="78 "></span>        <span class="n">cutoff</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">threshold</span><span class="p">)</span>
-<span class="linenos" data-linenos="79 "></span>        <span class="n">cutoff_yesterday</span> <span class="o">=</span> <span class="p">(</span><span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">threshold</span><span class="p">)</span>
-<span class="linenos" data-linenos="80 "></span>        <span class="n">count_now</span> <span class="o">=</span> <span class="n">open_now</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">cutoff</span><span class="p">)</span><span class="o">.</span><span class="n">height</span>
-<span class="linenos" data-linenos="81 "></span>        <span class="n">count_yesterday</span> <span class="o">=</span> <span class="n">open_yesterday</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">cutoff_yesterday</span><span class="p">)</span><span class="o">.</span><span class="n">height</span>
-<span class="linenos" data-linenos="82 "></span>        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-<span class="linenos" data-linenos="83 "></span>            <span class="p">{</span>
-<span class="linenos" data-linenos="84 "></span>                <span class="s1">'threshold_days'</span><span class="p">:</span> <span class="n">threshold</span><span class="p">,</span>
-<span class="linenos" data-linenos="85 "></span>                <span class="s1">'open_count'</span><span class="p">:</span> <span class="n">count_now</span><span class="p">,</span>
-<span class="linenos" data-linenos="86 "></span>                <span class="s1">'day_over_day_delta'</span><span class="p">:</span> <span class="n">count_now</span> <span class="o">-</span> <span class="n">count_yesterday</span><span class="p">,</span>
-<span class="linenos" data-linenos="87 "></span>            <span class="p">}</span>
-<span class="linenos" data-linenos="88 "></span>        <span class="p">)</span>
-<span class="linenos" data-linenos="89 "></span>    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">:</span>
-<span class="linenos" data-linenos="90 "></span>        <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">schema</span><span class="o">=</span><span class="n">_AGE_BUCKETS_SCHEMA</span><span class="p">)</span>
-<span class="linenos" data-linenos="91 "></span>    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">_AGE_BUCKETS_SCHEMA</span><span class="p">)</span>
+              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="72 "></span><span class="k">def</span><span class="w"> </span><span class="nf">age_buckets</span><span class="p">(</span><span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">:</span> <span class="n">ThresholdsConfig</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="n">datetime</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="linenos" data-linenos="73 "></span><span class="w">    </span><span class="sd">"""Count currently-open tickets older than each configured threshold, with a day-over-day delta.</span>
+<span class="linenos" data-linenos="74 "></span>
+<span class="linenos" data-linenos="75 "></span><span class="sd">    Buckets are reported in the order given by `thresholds.backlog_age_days`, unsorted. The delta</span>
+<span class="linenos" data-linenos="76 "></span><span class="sd">    is the same count computed 24 hours earlier (see the module docstring for the reconstruction</span>
+<span class="linenos" data-linenos="77 "></span><span class="sd">    rule) subtracted from the count as of `now`.</span>
+<span class="linenos" data-linenos="78 "></span><span class="sd">    """</span>
+<span class="linenos" data-linenos="79 "></span>    <span class="n">open_now</span> <span class="o">=</span> <span class="n">_open_at</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span>
+<span class="linenos" data-linenos="80 "></span>    <span class="n">open_yesterday</span> <span class="o">=</span> <span class="n">_open_at</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="linenos" data-linenos="81 "></span>    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="linenos" data-linenos="82 "></span>    <span class="k">for</span> <span class="n">threshold</span> <span class="ow">in</span> <span class="n">thresholds</span><span class="o">.</span><span class="n">backlog_age_days</span><span class="p">:</span>
+<span class="linenos" data-linenos="83 "></span>        <span class="n">cutoff</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">threshold</span><span class="p">)</span>
+<span class="linenos" data-linenos="84 "></span>        <span class="n">cutoff_yesterday</span> <span class="o">=</span> <span class="p">(</span><span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">threshold</span><span class="p">)</span>
+<span class="linenos" data-linenos="85 "></span>        <span class="n">count_now</span> <span class="o">=</span> <span class="n">open_now</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">cutoff</span><span class="p">)</span><span class="o">.</span><span class="n">height</span>
+<span class="linenos" data-linenos="86 "></span>        <span class="n">count_yesterday</span> <span class="o">=</span> <span class="n">open_yesterday</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">cutoff_yesterday</span><span class="p">)</span><span class="o">.</span><span class="n">height</span>
+<span class="linenos" data-linenos="87 "></span>        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+<span class="linenos" data-linenos="88 "></span>            <span class="p">{</span>
+<span class="linenos" data-linenos="89 "></span>                <span class="s1">'threshold_days'</span><span class="p">:</span> <span class="n">threshold</span><span class="p">,</span>
+<span class="linenos" data-linenos="90 "></span>                <span class="s1">'open_count'</span><span class="p">:</span> <span class="n">count_now</span><span class="p">,</span>
+<span class="linenos" data-linenos="91 "></span>                <span class="s1">'day_over_day_delta'</span><span class="p">:</span> <span class="n">count_now</span> <span class="o">-</span> <span class="n">count_yesterday</span><span class="p">,</span>
+<span class="linenos" data-linenos="92 "></span>            <span class="p">}</span>
+<span class="linenos" data-linenos="93 "></span>        <span class="p">)</span>
+<span class="linenos" data-linenos="94 "></span>    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">:</span>
+<span class="linenos" data-linenos="95 "></span>        <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">schema</span><span class="o">=</span><span class="n">_AGE_BUCKETS_SCHEMA</span><span class="p">)</span>
+<span class="linenos" data-linenos="96 "></span>    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">_AGE_BUCKETS_SCHEMA</span><span class="p">)</span>
 </code></pre></div>
             </details>
     </div>
@@ -1737,24 +1759,24 @@ rule) subtracted from the count as of <code>now</code>.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>tlr/domain/backlog.py</code></summary>
-              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="196 "></span><span class="k">def</span><span class="w"> </span><span class="nf">backlog_health_sections</span><span class="p">(</span>
-<span class="linenos" data-linenos="197 "></span>    <span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-<span class="linenos" data-linenos="198 "></span>    <span class="n">thresholds</span><span class="p">:</span> <span class="n">ThresholdsConfig</span><span class="p">,</span>
-<span class="linenos" data-linenos="199 "></span>    <span class="n">sla</span><span class="p">:</span> <span class="n">SlaConfig</span><span class="p">,</span>
-<span class="linenos" data-linenos="200 "></span>    <span class="n">agent_assignee_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-<span class="linenos" data-linenos="201 "></span>    <span class="o">*</span><span class="p">,</span>
-<span class="linenos" data-linenos="202 "></span>    <span class="n">now</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
-<span class="linenos" data-linenos="203 "></span>    <span class="n">close_time_window_days</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
-<span class="linenos" data-linenos="204 "></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]]:</span>
-<span class="linenos" data-linenos="205 "></span><span class="w">    </span><span class="sd">"""Assemble the meeting-ready view, ready for `tlr.render.markdown.sections_to_markdown`."""</span>
-<span class="linenos" data-linenos="206 "></span>    <span class="n">window_start</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">close_time_window_days</span><span class="p">)</span>
-<span class="linenos" data-linenos="207 "></span>    <span class="k">return</span> <span class="p">[</span>
-<span class="linenos" data-linenos="208 "></span>        <span class="p">(</span><span class="s1">'Backlog age'</span><span class="p">,</span> <span class="n">age_buckets</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)),</span>
-<span class="linenos" data-linenos="209 "></span>        <span class="p">(</span><span class="s1">'Close time'</span><span class="p">,</span> <span class="n">close_time</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">sla</span><span class="p">,</span> <span class="n">window_start</span><span class="o">=</span><span class="n">window_start</span><span class="p">,</span> <span class="n">window_end</span><span class="o">=</span><span class="n">now</span><span class="p">)),</span>
-<span class="linenos" data-linenos="210 "></span>        <span class="p">(</span><span class="s1">'Stuck tickets'</span><span class="p">,</span> <span class="n">stuck_tickets</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)),</span>
-<span class="linenos" data-linenos="211 "></span>        <span class="p">(</span><span class="s1">'Week over week'</span><span class="p">,</span> <span class="n">week_over_week_created</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)),</span>
-<span class="linenos" data-linenos="212 "></span>        <span class="p">(</span><span class="s1">'Resolved split'</span><span class="p">,</span> <span class="n">resolved_split</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">agent_assignee_ids</span><span class="p">,</span> <span class="n">window_start</span><span class="o">=</span><span class="n">window_start</span><span class="p">,</span> <span class="n">window_end</span><span class="o">=</span><span class="n">now</span><span class="p">)),</span>
-<span class="linenos" data-linenos="213 "></span>    <span class="p">]</span>
+              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="193 "></span><span class="k">def</span><span class="w"> </span><span class="nf">backlog_health_sections</span><span class="p">(</span>
+<span class="linenos" data-linenos="194 "></span>    <span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+<span class="linenos" data-linenos="195 "></span>    <span class="n">thresholds</span><span class="p">:</span> <span class="n">ThresholdsConfig</span><span class="p">,</span>
+<span class="linenos" data-linenos="196 "></span>    <span class="n">sla</span><span class="p">:</span> <span class="n">SlaConfig</span><span class="p">,</span>
+<span class="linenos" data-linenos="197 "></span>    <span class="n">agent_assignee_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+<span class="linenos" data-linenos="198 "></span>    <span class="o">*</span><span class="p">,</span>
+<span class="linenos" data-linenos="199 "></span>    <span class="n">now</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
+<span class="linenos" data-linenos="200 "></span>    <span class="n">close_time_window_days</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
+<span class="linenos" data-linenos="201 "></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]]:</span>
+<span class="linenos" data-linenos="202 "></span><span class="w">    </span><span class="sd">"""Assemble the meeting-ready view, ready for `tlr.render.markdown.sections_to_markdown`."""</span>
+<span class="linenos" data-linenos="203 "></span>    <span class="n">window_start</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">close_time_window_days</span><span class="p">)</span>
+<span class="linenos" data-linenos="204 "></span>    <span class="k">return</span> <span class="p">[</span>
+<span class="linenos" data-linenos="205 "></span>        <span class="p">(</span><span class="s1">'Backlog age'</span><span class="p">,</span> <span class="n">age_buckets</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)),</span>
+<span class="linenos" data-linenos="206 "></span>        <span class="p">(</span><span class="s1">'Close time'</span><span class="p">,</span> <span class="n">close_time</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">sla</span><span class="p">,</span> <span class="n">window_start</span><span class="o">=</span><span class="n">window_start</span><span class="p">,</span> <span class="n">window_end</span><span class="o">=</span><span class="n">now</span><span class="p">)),</span>
+<span class="linenos" data-linenos="207 "></span>        <span class="p">(</span><span class="s1">'Stuck tickets'</span><span class="p">,</span> <span class="n">stuck_tickets</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)),</span>
+<span class="linenos" data-linenos="208 "></span>        <span class="p">(</span><span class="s1">'Week over week'</span><span class="p">,</span> <span class="n">week_over_week_created</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)),</span>
+<span class="linenos" data-linenos="209 "></span>        <span class="p">(</span><span class="s1">'Resolved split'</span><span class="p">,</span> <span class="n">resolved_split</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">agent_assignee_ids</span><span class="p">,</span> <span class="n">window_start</span><span class="o">=</span><span class="n">window_start</span><span class="p">,</span> <span class="n">window_end</span><span class="o">=</span><span class="n">now</span><span class="p">)),</span>
+<span class="linenos" data-linenos="210 "></span>    <span class="p">]</span>
 </code></pre></div>
             </details>
     </div>
@@ -1783,44 +1805,67 @@ fabricated one.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>tlr/domain/backlog.py</code></summary>
-              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 94 "></span><span class="k">def</span><span class="w"> </span><span class="nf">close_time</span><span class="p">(</span>
-<span class="linenos" data-linenos=" 95 "></span>    <span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-<span class="linenos" data-linenos=" 96 "></span>    <span class="n">sla</span><span class="p">:</span> <span class="n">SlaConfig</span><span class="p">,</span>
-<span class="linenos" data-linenos=" 97 "></span>    <span class="o">*</span><span class="p">,</span>
-<span class="linenos" data-linenos=" 98 "></span>    <span class="n">window_start</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
-<span class="linenos" data-linenos=" 99 "></span>    <span class="n">window_end</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
-<span class="linenos" data-linenos="100 "></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="linenos" data-linenos="101 "></span><span class="w">    </span><span class="sd">"""P50 and P95 close time in days, per priority plus an overall row, against the configured SLA target.</span>
-<span class="linenos" data-linenos="102 "></span>
-<span class="linenos" data-linenos="103 "></span><span class="sd">    Scoped to tickets whose `resolution_time` falls in `[window_start, window_end)`. Percentiles use</span>
-<span class="linenos" data-linenos="104 "></span><span class="sd">    polars' `quantile` with `interpolation='linear'`. A priority absent from</span>
-<span class="linenos" data-linenos="105 "></span><span class="sd">    `sla.target_days_by_priority` (which defaults empty) reports a null target rather than a</span>
-<span class="linenos" data-linenos="106 "></span><span class="sd">    fabricated one.</span>
-<span class="linenos" data-linenos="107 "></span><span class="sd">    """</span>
-<span class="linenos" data-linenos="108 "></span>    <span class="n">closed</span> <span class="o">=</span> <span class="n">issues</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
-<span class="linenos" data-linenos="109 "></span>        <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'resolution_time'</span><span class="p">)</span><span class="o">.</span><span class="n">is_not_null</span><span class="p">()</span>
-<span class="linenos" data-linenos="110 "></span>        <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'resolution_time'</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">window_start</span><span class="p">)</span>
-<span class="linenos" data-linenos="111 "></span>        <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'resolution_time'</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">window_end</span><span class="p">),</span>
-<span class="linenos" data-linenos="112 "></span>    <span class="p">)</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
-<span class="linenos" data-linenos="113 "></span>        <span class="p">((</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'resolution_time'</span><span class="p">)</span> <span class="o">-</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">))</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">86400</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s1">'_close_days'</span><span class="p">),</span>
-<span class="linenos" data-linenos="114 "></span>    <span class="p">)</span>
-<span class="linenos" data-linenos="115 "></span>    <span class="k">if</span> <span class="n">closed</span><span class="o">.</span><span class="n">is_empty</span><span class="p">():</span>
-<span class="linenos" data-linenos="116 "></span>        <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">schema</span><span class="o">=</span><span class="n">_CLOSE_TIME_SCHEMA</span><span class="p">)</span>
-<span class="linenos" data-linenos="117 "></span>
-<span class="linenos" data-linenos="118 "></span>    <span class="k">def</span><span class="w"> </span><span class="nf">_summarize</span><span class="p">(</span><span class="n">scoped</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">priority</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="linenos" data-linenos="119 "></span>        <span class="n">target</span> <span class="o">=</span> <span class="n">sla</span><span class="o">.</span><span class="n">target_days_by_priority</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">priority</span><span class="p">)</span> <span class="k">if</span> <span class="n">priority</span> <span class="o">!=</span> <span class="n">_OVERALL_PRIORITY</span> <span class="k">else</span> <span class="kc">None</span>
-<span class="linenos" data-linenos="120 "></span>        <span class="k">return</span> <span class="p">{</span>
-<span class="linenos" data-linenos="121 "></span>            <span class="s1">'priority'</span><span class="p">:</span> <span class="n">priority</span><span class="p">,</span>
-<span class="linenos" data-linenos="122 "></span>            <span class="s1">'closed_count'</span><span class="p">:</span> <span class="n">scoped</span><span class="o">.</span><span class="n">height</span><span class="p">,</span>
-<span class="linenos" data-linenos="123 "></span>            <span class="s1">'p50_days'</span><span class="p">:</span> <span class="n">scoped</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'_close_days'</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s1">'linear'</span><span class="p">))</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
-<span class="linenos" data-linenos="124 "></span>            <span class="s1">'p95_days'</span><span class="p">:</span> <span class="n">scoped</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'_close_days'</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s1">'linear'</span><span class="p">))</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
-<span class="linenos" data-linenos="125 "></span>            <span class="s1">'target_days'</span><span class="p">:</span> <span class="n">target</span><span class="p">,</span>
-<span class="linenos" data-linenos="126 "></span>        <span class="p">}</span>
-<span class="linenos" data-linenos="127 "></span>
-<span class="linenos" data-linenos="128 "></span>    <span class="n">priorities</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">closed</span><span class="p">[</span><span class="s1">'priority'</span><span class="p">]</span><span class="o">.</span><span class="n">drop_nulls</span><span class="p">()</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="o">.</span><span class="n">to_list</span><span class="p">())</span>
-<span class="linenos" data-linenos="129 "></span>    <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">_summarize</span><span class="p">(</span><span class="n">closed</span><span class="p">,</span> <span class="n">_OVERALL_PRIORITY</span><span class="p">)]</span>
-<span class="linenos" data-linenos="130 "></span>    <span class="n">rows</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">_summarize</span><span class="p">(</span><span class="n">closed</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'priority'</span><span class="p">)</span> <span class="o">==</span> <span class="n">priority</span><span class="p">),</span> <span class="n">priority</span><span class="p">)</span> <span class="k">for</span> <span class="n">priority</span> <span class="ow">in</span> <span class="n">priorities</span><span class="p">)</span>
-<span class="linenos" data-linenos="131 "></span>    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">_CLOSE_TIME_SCHEMA</span><span class="p">)</span>
+              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 99 "></span><span class="k">def</span><span class="w"> </span><span class="nf">close_time</span><span class="p">(</span>
+<span class="linenos" data-linenos="100 "></span>    <span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+<span class="linenos" data-linenos="101 "></span>    <span class="n">sla</span><span class="p">:</span> <span class="n">SlaConfig</span><span class="p">,</span>
+<span class="linenos" data-linenos="102 "></span>    <span class="o">*</span><span class="p">,</span>
+<span class="linenos" data-linenos="103 "></span>    <span class="n">window_start</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
+<span class="linenos" data-linenos="104 "></span>    <span class="n">window_end</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
+<span class="linenos" data-linenos="105 "></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="linenos" data-linenos="106 "></span><span class="w">    </span><span class="sd">"""P50 and P95 close time in days, per priority plus an overall row, against the configured SLA target.</span>
+<span class="linenos" data-linenos="107 "></span>
+<span class="linenos" data-linenos="108 "></span><span class="sd">    Scoped to tickets whose `resolution_time` falls in `[window_start, window_end)`. Percentiles use</span>
+<span class="linenos" data-linenos="109 "></span><span class="sd">    polars' `quantile` with `interpolation='linear'`. A priority absent from</span>
+<span class="linenos" data-linenos="110 "></span><span class="sd">    `sla.target_days_by_priority` (which defaults empty) reports a null target rather than a</span>
+<span class="linenos" data-linenos="111 "></span><span class="sd">    fabricated one.</span>
+<span class="linenos" data-linenos="112 "></span><span class="sd">    """</span>
+<span class="linenos" data-linenos="113 "></span>    <span class="n">closed</span> <span class="o">=</span> <span class="n">issues</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">resolved_between</span><span class="p">(</span><span class="n">window_start</span><span class="p">,</span> <span class="n">window_end</span><span class="p">))</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
+<span class="linenos" data-linenos="114 "></span>        <span class="p">((</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'resolution_time'</span><span class="p">)</span> <span class="o">-</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">))</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">86400</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s1">'_close_days'</span><span class="p">),</span>
+<span class="linenos" data-linenos="115 "></span>    <span class="p">)</span>
+<span class="linenos" data-linenos="116 "></span>    <span class="k">if</span> <span class="n">closed</span><span class="o">.</span><span class="n">is_empty</span><span class="p">():</span>
+<span class="linenos" data-linenos="117 "></span>        <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">schema</span><span class="o">=</span><span class="n">_CLOSE_TIME_SCHEMA</span><span class="p">)</span>
+<span class="linenos" data-linenos="118 "></span>
+<span class="linenos" data-linenos="119 "></span>    <span class="k">def</span><span class="w"> </span><span class="nf">_summarize</span><span class="p">(</span><span class="n">scoped</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">priority</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="linenos" data-linenos="120 "></span>        <span class="n">target</span> <span class="o">=</span> <span class="n">sla</span><span class="o">.</span><span class="n">target_days_by_priority</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">priority</span><span class="p">)</span> <span class="k">if</span> <span class="n">priority</span> <span class="o">!=</span> <span class="n">_OVERALL_PRIORITY</span> <span class="k">else</span> <span class="kc">None</span>
+<span class="linenos" data-linenos="121 "></span>        <span class="k">return</span> <span class="p">{</span>
+<span class="linenos" data-linenos="122 "></span>            <span class="s1">'priority'</span><span class="p">:</span> <span class="n">priority</span><span class="p">,</span>
+<span class="linenos" data-linenos="123 "></span>            <span class="s1">'closed_count'</span><span class="p">:</span> <span class="n">scoped</span><span class="o">.</span><span class="n">height</span><span class="p">,</span>
+<span class="linenos" data-linenos="124 "></span>            <span class="s1">'p50_days'</span><span class="p">:</span> <span class="n">scoped</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'_close_days'</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s1">'linear'</span><span class="p">))</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
+<span class="linenos" data-linenos="125 "></span>            <span class="s1">'p95_days'</span><span class="p">:</span> <span class="n">scoped</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'_close_days'</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s1">'linear'</span><span class="p">))</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span>
+<span class="linenos" data-linenos="126 "></span>            <span class="s1">'target_days'</span><span class="p">:</span> <span class="n">target</span><span class="p">,</span>
+<span class="linenos" data-linenos="127 "></span>        <span class="p">}</span>
+<span class="linenos" data-linenos="128 "></span>
+<span class="linenos" data-linenos="129 "></span>    <span class="n">priorities</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">closed</span><span class="p">[</span><span class="s1">'priority'</span><span class="p">]</span><span class="o">.</span><span class="n">drop_nulls</span><span class="p">()</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="o">.</span><span class="n">to_list</span><span class="p">())</span>
+<span class="linenos" data-linenos="130 "></span>    <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">_summarize</span><span class="p">(</span><span class="n">closed</span><span class="p">,</span> <span class="n">_OVERALL_PRIORITY</span><span class="p">)]</span>
+<span class="linenos" data-linenos="131 "></span>    <span class="n">rows</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">_summarize</span><span class="p">(</span><span class="n">closed</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'priority'</span><span class="p">)</span> <span class="o">==</span> <span class="n">priority</span><span class="p">),</span> <span class="n">priority</span><span class="p">)</span> <span class="k">for</span> <span class="n">priority</span> <span class="ow">in</span> <span class="n">priorities</span><span class="p">)</span>
+<span class="linenos" data-linenos="132 "></span>    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">_CLOSE_TIME_SCHEMA</span><span class="p">)</span>
+</code></pre></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="tlr.domain.backlog.resolved_between" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">resolved_between</span>
+
+
+<a href="#tlr.domain.backlog.resolved_between" class="headerlink" title="Permanent link">⚓︎</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolved_between</span><span class="p">(</span><span class="n">window_start</span><span class="p">,</span> <span class="n">window_end</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Select issues resolved in <code>[window_start, window_end)</code>.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>tlr/domain/backlog.py</code></summary>
+              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="67 "></span><span class="k">def</span><span class="w"> </span><span class="nf">resolved_between</span><span class="p">(</span><span class="n">window_start</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">window_end</span><span class="p">:</span> <span class="n">datetime</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">:</span>
+<span class="linenos" data-linenos="68 "></span><span class="w">    </span><span class="sd">"""Select issues resolved in `[window_start, window_end)`."""</span>
+<span class="linenos" data-linenos="69 "></span>    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'resolution_time'</span><span class="p">)</span><span class="o">.</span><span class="n">is_between</span><span class="p">(</span><span class="n">window_start</span><span class="p">,</span> <span class="n">window_end</span><span class="p">,</span> <span class="n">closed</span><span class="o">=</span><span class="s1">'left'</span><span class="p">)</span>
 </code></pre></div>
             </details>
     </div>
@@ -1848,32 +1893,28 @@ empty list, every closed ticket counts as human.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>tlr/domain/backlog.py</code></summary>
-              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="168 "></span><span class="k">def</span><span class="w"> </span><span class="nf">resolved_split</span><span class="p">(</span>
-<span class="linenos" data-linenos="169 "></span>    <span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
-<span class="linenos" data-linenos="170 "></span>    <span class="n">agent_assignee_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-<span class="linenos" data-linenos="171 "></span>    <span class="o">*</span><span class="p">,</span>
-<span class="linenos" data-linenos="172 "></span>    <span class="n">window_start</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
-<span class="linenos" data-linenos="173 "></span>    <span class="n">window_end</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
-<span class="linenos" data-linenos="174 "></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="linenos" data-linenos="175 "></span><span class="w">    </span><span class="sd">"""Split tickets closed in `[window_start, window_end)` by whether `assignee_id` is a configured agent.</span>
-<span class="linenos" data-linenos="176 "></span>
-<span class="linenos" data-linenos="177 "></span><span class="sd">    Pylon has richer native signals for this (`issue_ai_agent_has_resolved`, `issue_ai_agent_id`)</span>
-<span class="linenos" data-linenos="178 "></span><span class="sd">    that tlr does not store yet, so this split is only as good as `agent_assignee_ids`: with an</span>
-<span class="linenos" data-linenos="179 "></span><span class="sd">    empty list, every closed ticket counts as human.</span>
-<span class="linenos" data-linenos="180 "></span><span class="sd">    """</span>
-<span class="linenos" data-linenos="181 "></span>    <span class="n">closed</span> <span class="o">=</span> <span class="n">issues</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
-<span class="linenos" data-linenos="182 "></span>        <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'resolution_time'</span><span class="p">)</span><span class="o">.</span><span class="n">is_not_null</span><span class="p">()</span>
-<span class="linenos" data-linenos="183 "></span>        <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'resolution_time'</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">window_start</span><span class="p">)</span>
-<span class="linenos" data-linenos="184 "></span>        <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'resolution_time'</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">window_end</span><span class="p">),</span>
-<span class="linenos" data-linenos="185 "></span>    <span class="p">)</span>
-<span class="linenos" data-linenos="186 "></span>    <span class="n">agent_count</span> <span class="o">=</span> <span class="n">closed</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'assignee_id'</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">(</span><span class="n">agent_assignee_ids</span><span class="p">))</span><span class="o">.</span><span class="n">height</span>
-<span class="linenos" data-linenos="187 "></span>    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-<span class="linenos" data-linenos="188 "></span>        <span class="p">[</span>
-<span class="linenos" data-linenos="189 "></span>            <span class="p">{</span><span class="s1">'resolved_by'</span><span class="p">:</span> <span class="s1">'agent'</span><span class="p">,</span> <span class="s1">'closed_count'</span><span class="p">:</span> <span class="n">agent_count</span><span class="p">},</span>
-<span class="linenos" data-linenos="190 "></span>            <span class="p">{</span><span class="s1">'resolved_by'</span><span class="p">:</span> <span class="s1">'human'</span><span class="p">,</span> <span class="s1">'closed_count'</span><span class="p">:</span> <span class="n">closed</span><span class="o">.</span><span class="n">height</span> <span class="o">-</span> <span class="n">agent_count</span><span class="p">},</span>
-<span class="linenos" data-linenos="191 "></span>        <span class="p">],</span>
-<span class="linenos" data-linenos="192 "></span>        <span class="n">schema</span><span class="o">=</span><span class="n">_RESOLVED_SPLIT_SCHEMA</span><span class="p">,</span>
-<span class="linenos" data-linenos="193 "></span>    <span class="p">)</span>
+              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="169 "></span><span class="k">def</span><span class="w"> </span><span class="nf">resolved_split</span><span class="p">(</span>
+<span class="linenos" data-linenos="170 "></span>    <span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+<span class="linenos" data-linenos="171 "></span>    <span class="n">agent_assignee_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+<span class="linenos" data-linenos="172 "></span>    <span class="o">*</span><span class="p">,</span>
+<span class="linenos" data-linenos="173 "></span>    <span class="n">window_start</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
+<span class="linenos" data-linenos="174 "></span>    <span class="n">window_end</span><span class="p">:</span> <span class="n">datetime</span><span class="p">,</span>
+<span class="linenos" data-linenos="175 "></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="linenos" data-linenos="176 "></span><span class="w">    </span><span class="sd">"""Split tickets closed in `[window_start, window_end)` by whether `assignee_id` is a configured agent.</span>
+<span class="linenos" data-linenos="177 "></span>
+<span class="linenos" data-linenos="178 "></span><span class="sd">    Pylon has richer native signals for this (`issue_ai_agent_has_resolved`, `issue_ai_agent_id`)</span>
+<span class="linenos" data-linenos="179 "></span><span class="sd">    that tlr does not store yet, so this split is only as good as `agent_assignee_ids`: with an</span>
+<span class="linenos" data-linenos="180 "></span><span class="sd">    empty list, every closed ticket counts as human.</span>
+<span class="linenos" data-linenos="181 "></span><span class="sd">    """</span>
+<span class="linenos" data-linenos="182 "></span>    <span class="n">closed</span> <span class="o">=</span> <span class="n">issues</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">resolved_between</span><span class="p">(</span><span class="n">window_start</span><span class="p">,</span> <span class="n">window_end</span><span class="p">))</span>
+<span class="linenos" data-linenos="183 "></span>    <span class="n">agent_count</span> <span class="o">=</span> <span class="n">closed</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'assignee_id'</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">(</span><span class="n">agent_assignee_ids</span><span class="p">))</span><span class="o">.</span><span class="n">height</span>
+<span class="linenos" data-linenos="184 "></span>    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+<span class="linenos" data-linenos="185 "></span>        <span class="p">[</span>
+<span class="linenos" data-linenos="186 "></span>            <span class="p">{</span><span class="s1">'resolved_by'</span><span class="p">:</span> <span class="s1">'agent'</span><span class="p">,</span> <span class="s1">'closed_count'</span><span class="p">:</span> <span class="n">agent_count</span><span class="p">},</span>
+<span class="linenos" data-linenos="187 "></span>            <span class="p">{</span><span class="s1">'resolved_by'</span><span class="p">:</span> <span class="s1">'human'</span><span class="p">,</span> <span class="s1">'closed_count'</span><span class="p">:</span> <span class="n">closed</span><span class="o">.</span><span class="n">height</span> <span class="o">-</span> <span class="n">agent_count</span><span class="p">},</span>
+<span class="linenos" data-linenos="188 "></span>        <span class="p">],</span>
+<span class="linenos" data-linenos="189 "></span>        <span class="n">schema</span><span class="o">=</span><span class="n">_RESOLVED_SPLIT_SCHEMA</span><span class="p">,</span>
+<span class="linenos" data-linenos="190 "></span>    <span class="p">)</span>
 </code></pre></div>
             </details>
     </div>
@@ -1904,26 +1945,26 @@ status still counts here once its total age crosses the threshold.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>tlr/domain/backlog.py</code></summary>
-              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="134 "></span><span class="k">def</span><span class="w"> </span><span class="nf">stuck_tickets</span><span class="p">(</span><span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">:</span> <span class="n">ThresholdsConfig</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="n">datetime</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="linenos" data-linenos="135 "></span><span class="w">    </span><span class="sd">"""Count open tickets neither new nor closed whose age exceeds `thresholds.in_progress_days`.</span>
-<span class="linenos" data-linenos="136 "></span>
-<span class="linenos" data-linenos="137 "></span><span class="sd">    A null `state_category` means the status slug was not in the workspace's status list, and</span>
-<span class="linenos" data-linenos="138 "></span><span class="sd">    such a row counts as stuck rather than being skipped.</span>
-<span class="linenos" data-linenos="139 "></span>
-<span class="linenos" data-linenos="140 "></span><span class="sd">    This is age since `created_at`, not time in the current status: Pylon exposes a native</span>
-<span class="linenos" data-linenos="141 "></span><span class="sd">    current-state duration (`issue_in_current_state_duration`, `time_in_status_seconds`) that tlr</span>
-<span class="linenos" data-linenos="142 "></span><span class="sd">    does not store, so a ticket that spent most of its life in `new` before moving to an active</span>
-<span class="linenos" data-linenos="143 "></span><span class="sd">    status still counts here once its total age crosses the threshold.</span>
-<span class="linenos" data-linenos="144 "></span><span class="sd">    """</span>
-<span class="linenos" data-linenos="145 "></span>    <span class="n">cutoff</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">thresholds</span><span class="o">.</span><span class="n">in_progress_days</span><span class="p">)</span>
-<span class="linenos" data-linenos="146 "></span>    <span class="n">stuck</span> <span class="o">=</span> <span class="n">_open_at</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
-<span class="linenos" data-linenos="147 "></span>        <span class="o">~</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'state_category'</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">([</span><span class="n">STATE_CATEGORY_NEW</span><span class="p">,</span> <span class="n">STATE_CATEGORY_CLOSED</span><span class="p">])</span><span class="o">.</span><span class="n">fill_null</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="linenos" data-linenos="148 "></span>        <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">cutoff</span><span class="p">),</span>
-<span class="linenos" data-linenos="149 "></span>    <span class="p">)</span>
-<span class="linenos" data-linenos="150 "></span>    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-<span class="linenos" data-linenos="151 "></span>        <span class="p">[{</span><span class="s1">'stuck_count'</span><span class="p">:</span> <span class="n">stuck</span><span class="o">.</span><span class="n">height</span><span class="p">,</span> <span class="s1">'open_days_over_threshold'</span><span class="p">:</span> <span class="n">thresholds</span><span class="o">.</span><span class="n">in_progress_days</span><span class="p">}],</span>
-<span class="linenos" data-linenos="152 "></span>        <span class="n">schema</span><span class="o">=</span><span class="n">_STUCK_SCHEMA</span><span class="p">,</span>
-<span class="linenos" data-linenos="153 "></span>    <span class="p">)</span>
+              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="135 "></span><span class="k">def</span><span class="w"> </span><span class="nf">stuck_tickets</span><span class="p">(</span><span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">:</span> <span class="n">ThresholdsConfig</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="n">datetime</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="linenos" data-linenos="136 "></span><span class="w">    </span><span class="sd">"""Count open tickets neither new nor closed whose age exceeds `thresholds.in_progress_days`.</span>
+<span class="linenos" data-linenos="137 "></span>
+<span class="linenos" data-linenos="138 "></span><span class="sd">    A null `state_category` means the status slug was not in the workspace's status list, and</span>
+<span class="linenos" data-linenos="139 "></span><span class="sd">    such a row counts as stuck rather than being skipped.</span>
+<span class="linenos" data-linenos="140 "></span>
+<span class="linenos" data-linenos="141 "></span><span class="sd">    This is age since `created_at`, not time in the current status: Pylon exposes a native</span>
+<span class="linenos" data-linenos="142 "></span><span class="sd">    current-state duration (`issue_in_current_state_duration`, `time_in_status_seconds`) that tlr</span>
+<span class="linenos" data-linenos="143 "></span><span class="sd">    does not store, so a ticket that spent most of its life in `new` before moving to an active</span>
+<span class="linenos" data-linenos="144 "></span><span class="sd">    status still counts here once its total age crosses the threshold.</span>
+<span class="linenos" data-linenos="145 "></span><span class="sd">    """</span>
+<span class="linenos" data-linenos="146 "></span>    <span class="n">cutoff</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">thresholds</span><span class="o">.</span><span class="n">in_progress_days</span><span class="p">)</span>
+<span class="linenos" data-linenos="147 "></span>    <span class="n">stuck</span> <span class="o">=</span> <span class="n">_open_at</span><span class="p">(</span><span class="n">issues</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+<span class="linenos" data-linenos="148 "></span>        <span class="o">~</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'state_category'</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">([</span><span class="n">STATE_CATEGORY_NEW</span><span class="p">,</span> <span class="n">STATE_CATEGORY_CLOSED</span><span class="p">])</span><span class="o">.</span><span class="n">fill_null</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="linenos" data-linenos="149 "></span>        <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">cutoff</span><span class="p">),</span>
+<span class="linenos" data-linenos="150 "></span>    <span class="p">)</span>
+<span class="linenos" data-linenos="151 "></span>    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+<span class="linenos" data-linenos="152 "></span>        <span class="p">[{</span><span class="s1">'stuck_count'</span><span class="p">:</span> <span class="n">stuck</span><span class="o">.</span><span class="n">height</span><span class="p">,</span> <span class="s1">'open_days_over_threshold'</span><span class="p">:</span> <span class="n">thresholds</span><span class="o">.</span><span class="n">in_progress_days</span><span class="p">}],</span>
+<span class="linenos" data-linenos="153 "></span>        <span class="n">schema</span><span class="o">=</span><span class="n">_STUCK_SCHEMA</span><span class="p">,</span>
+<span class="linenos" data-linenos="154 "></span>    <span class="p">)</span>
 </code></pre></div>
             </details>
     </div>
@@ -1948,16 +1989,16 @@ status still counts here once its total age crosses the threshold.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>tlr/domain/backlog.py</code></summary>
-              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="156 "></span><span class="k">def</span><span class="w"> </span><span class="nf">week_over_week_created</span><span class="p">(</span><span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="n">datetime</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-<span class="linenos" data-linenos="157 "></span><span class="w">    </span><span class="sd">"""Count tickets created in the last 7 days versus the 7 days before that."""</span>
-<span class="linenos" data-linenos="158 "></span>    <span class="n">last_start</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
-<span class="linenos" data-linenos="159 "></span>    <span class="n">prior_start</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
-<span class="linenos" data-linenos="160 "></span>    <span class="n">last_count</span> <span class="o">=</span> <span class="n">issues</span><span class="o">.</span><span class="n">filter</span><span class="p">((</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">last_start</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">now</span><span class="p">))</span><span class="o">.</span><span class="n">height</span>
-<span class="linenos" data-linenos="161 "></span>    <span class="n">prior_count</span> <span class="o">=</span> <span class="n">issues</span><span class="o">.</span><span class="n">filter</span><span class="p">((</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">prior_start</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">last_start</span><span class="p">))</span><span class="o">.</span><span class="n">height</span>
-<span class="linenos" data-linenos="162 "></span>    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-<span class="linenos" data-linenos="163 "></span>        <span class="p">[{</span><span class="s1">'last_7_days'</span><span class="p">:</span> <span class="n">last_count</span><span class="p">,</span> <span class="s1">'prior_7_days'</span><span class="p">:</span> <span class="n">prior_count</span><span class="p">,</span> <span class="s1">'delta'</span><span class="p">:</span> <span class="n">last_count</span> <span class="o">-</span> <span class="n">prior_count</span><span class="p">}],</span>
-<span class="linenos" data-linenos="164 "></span>        <span class="n">schema</span><span class="o">=</span><span class="n">_WEEK_OVER_WEEK_SCHEMA</span><span class="p">,</span>
-<span class="linenos" data-linenos="165 "></span>    <span class="p">)</span>
+              <div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="157 "></span><span class="k">def</span><span class="w"> </span><span class="nf">week_over_week_created</span><span class="p">(</span><span class="n">issues</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="n">datetime</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="linenos" data-linenos="158 "></span><span class="w">    </span><span class="sd">"""Count tickets created in the last 7 days versus the 7 days before that."""</span>
+<span class="linenos" data-linenos="159 "></span>    <span class="n">last_start</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+<span class="linenos" data-linenos="160 "></span>    <span class="n">prior_start</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+<span class="linenos" data-linenos="161 "></span>    <span class="n">last_count</span> <span class="o">=</span> <span class="n">issues</span><span class="o">.</span><span class="n">filter</span><span class="p">((</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">last_start</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">now</span><span class="p">))</span><span class="o">.</span><span class="n">height</span>
+<span class="linenos" data-linenos="162 "></span>    <span class="n">prior_count</span> <span class="o">=</span> <span class="n">issues</span><span class="o">.</span><span class="n">filter</span><span class="p">((</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">prior_start</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s1">'created_at'</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">last_start</span><span class="p">))</span><span class="o">.</span><span class="n">height</span>
+<span class="linenos" data-linenos="163 "></span>    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+<span class="linenos" data-linenos="164 "></span>        <span class="p">[{</span><span class="s1">'last_7_days'</span><span class="p">:</span> <span class="n">last_count</span><span class="p">,</span> <span class="s1">'prior_7_days'</span><span class="p">:</span> <span class="n">prior_count</span><span class="p">,</span> <span class="s1">'delta'</span><span class="p">:</span> <span class="n">last_count</span> <span class="o">-</span> <span class="n">prior_count</span><span class="p">}],</span>
+<span class="linenos" data-linenos="165 "></span>        <span class="n">schema</span><span class="o">=</span><span class="n">_WEEK_OVER_WEEK_SCHEMA</span><span class="p">,</span>
+<span class="linenos" data-linenos="166 "></span>    <span class="p">)</span>
 </code></pre></div>
             </details>
     </div>
@@ -2025,7 +2066,7 @@ status still counts here once its total age crosses the threshold.</p>
     
       <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.6.0/tablesort.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.7.1/tablesort.min.js"></script>
       
         <script src="../../../../_javascript/tables.js"></script>
       

@@ -1609,9 +1609,8 @@
 <span class="linenos" data-linenos="35 "></span><span class="w">    </span><span class="sd">"""Render titled frames as consecutive markdown sections; a `str` body emits verbatim."""</span>
 <span class="linenos" data-linenos="36 "></span>    <span class="n">prefix</span> <span class="o">=</span> <span class="s1">'#'</span> <span class="o">*</span> <span class="n">level</span>
 <span class="linenos" data-linenos="37 "></span>    <span class="k">return</span> <span class="s1">'</span><span class="se">\n\n</span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-<span class="linenos" data-linenos="38 "></span>        <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="se">\n\n</span><span class="si">{</span><span class="n">body</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="nb">str</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">frame_to_markdown</span><span class="p">(</span><span class="n">body</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span>
-<span class="linenos" data-linenos="39 "></span>        <span class="k">for</span> <span class="n">title</span><span class="p">,</span> <span class="n">body</span> <span class="ow">in</span> <span class="n">sections</span>
-<span class="linenos" data-linenos="40 "></span>    <span class="p">)</span>
+<span class="linenos" data-linenos="38 "></span>        <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="se">\n\n</span><span class="si">{</span><span class="n">body</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="nb">str</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">frame_to_markdown</span><span class="p">(</span><span class="n">body</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span> <span class="k">for</span> <span class="n">title</span><span class="p">,</span> <span class="n">body</span> <span class="ow">in</span> <span class="n">sections</span>
+<span class="linenos" data-linenos="39 "></span>    <span class="p">)</span>
 </code></pre></div>
             </details>
     </div>
@@ -1679,7 +1678,7 @@
     
       <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.6.0/tablesort.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.7.1/tablesort.min.js"></script>
       
         <script src="../../../../_javascript/tables.js"></script>
       
