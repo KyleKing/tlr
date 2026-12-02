@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import pytest
 import yaml
 
 from .cassette_scrub import (
@@ -133,68 +134,63 @@ def test_verify_cassette_accepts_a_correctly_scrubbed_cassette(tmp_path: Path) -
     assert verify_cassette(_clean_cassette(tmp_path)) == []
 
 
-def test_verify_cassette_rejects_unclassified_key(tmp_path: Path) -> None:
+_JSON = {'Content-Type': ['application/json']}
+_VIEWER_QUERY = {'query': 'query { viewer { id } }'}
+
+
+@pytest.mark.parametrize(
+    ('request_headers', 'request_body', 'response_body', 'expected'),
+    [
+        pytest.param(
+            _JSON,
+            _VIEWER_QUERY,
+            {'data': {'id': REDACTED_UUID, 'totallyUnclassifiedField': 'value'}},
+            'totallyUnclassifiedField',
+            id='unclassified-key',
+        ),
+        pytest.param(
+            {'Authorization': ['lin_api_realsecret1234567890'], **_JSON},
+            _VIEWER_QUERY,
+            {'data': {'id': REDACTED_UUID}},
+            'survived scrubbing',
+            id='auth-header',
+        ),
+        pytest.param(
+            _JSON,
+            {'query': 'query { viewer { id } } lin_api_realsecret1234567890'},
+            {'data': {'id': REDACTED_UUID}},
+            'credential-shaped',
+            id='credential-shaped-value',
+        ),
+        pytest.param(
+            _JSON,
+            {'query': 'contact person@customer.com for details'},
+            {'data': {'id': REDACTED_UUID}},
+            'email that is not the redacted placeholder',
+            id='real-email',
+        ),
+    ],
+)
+def test_verify_cassette_rejects_a_leak(
+    tmp_path: Path,
+    request_headers: dict[str, Any],
+    request_body: dict[str, Any],
+    response_body: dict[str, Any],
+    expected: str,
+) -> None:
     cassette_dir = tmp_path / 'cassettes'
     cassette_dir.mkdir()
-    path = cassette_dir / 'unknown_key.yaml'
+    path = cassette_dir / 'leak.yaml'
     path.write_text(
         _cassette_text(
-            request_headers={'Content-Type': ['application/json']},
-            request_body={'query': 'query { viewer { id } }'},
-            response_headers={'Content-Type': ['application/json']},
-            response_body={'data': {'id': REDACTED_UUID, 'totallyUnclassifiedField': 'value'}},
+            request_headers=request_headers,
+            request_body=request_body,
+            response_headers=_JSON,
+            response_body=response_body,
         ),
     )
     violations = verify_cassette(path)
-    assert any('totallyUnclassifiedField' in v.message for v in violations)
-
-
-def test_verify_cassette_rejects_surviving_auth_header(tmp_path: Path) -> None:
-    cassette_dir = tmp_path / 'cassettes'
-    cassette_dir.mkdir()
-    path = cassette_dir / 'leaked_header.yaml'
-    path.write_text(
-        _cassette_text(
-            request_headers={'Authorization': ['lin_api_realsecret1234567890'], 'Content-Type': ['application/json']},
-            request_body={'query': 'query { viewer { id } }'},
-            response_headers={'Content-Type': ['application/json']},
-            response_body={'data': {'id': REDACTED_UUID}},
-        ),
-    )
-    violations = verify_cassette(path)
-    assert any('survived scrubbing' in v.message for v in violations)
-
-
-def test_verify_cassette_rejects_a_credential_shaped_value(tmp_path: Path) -> None:
-    cassette_dir = tmp_path / 'cassettes'
-    cassette_dir.mkdir()
-    path = cassette_dir / 'leaked_key.yaml'
-    path.write_text(
-        _cassette_text(
-            request_headers={'Content-Type': ['application/json']},
-            request_body={'query': 'query { viewer { id } } lin_api_realsecret1234567890'},
-            response_headers={'Content-Type': ['application/json']},
-            response_body={'data': {'id': REDACTED_UUID}},
-        ),
-    )
-    violations = verify_cassette(path)
-    assert any('credential-shaped' in v.message for v in violations)
-
-
-def test_verify_cassette_rejects_a_real_email(tmp_path: Path) -> None:
-    cassette_dir = tmp_path / 'cassettes'
-    cassette_dir.mkdir()
-    path = cassette_dir / 'leaked_email.yaml'
-    path.write_text(
-        _cassette_text(
-            request_headers={'Content-Type': ['application/json']},
-            request_body={'query': 'contact person@customer.com for details'},
-            response_headers={'Content-Type': ['application/json']},
-            response_body={'data': {'id': REDACTED_UUID}},
-        ),
-    )
-    violations = verify_cassette(path)
-    assert any('email that is not the redacted placeholder' in v.message for v in violations)
+    assert any(expected in v.message for v in violations)
 
 
 def test_find_cassettes_only_matches_cassettes_directory(tmp_path: Path) -> None:
