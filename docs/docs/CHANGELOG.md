@@ -145,6 +145,8 @@
 
 ### Refactor
 
+- name the resolved-in-window and age-days expressions once
+- read the milestone scope schema from the store
 - **triage**: slim the queue table to screen-share width
 - delete the Deno app, the deck theme, and the app-template scaffolding
 - fresh start

@@ -75,12 +75,12 @@ uv publish
 | `tlr/__main__.py`                  | 17         | 5       | 0        | 66.7%    |
 | `tlr/_runtime_type_check_setup.py` | 13         | 0       | 37       | 100.0%   |
 | `tlr/cli.py`                       | 43         | 0       | 0        | 100.0%   |
-| `tlr/config.py`                    | 215        | 13      | 0        | 91.3%    |
+| `tlr/config.py`                    | 215        | 13      | 0        | 90.5%    |
 | `tlr/domain/__init__.py`           | 0          | 0       | 0        | 100.0%   |
 | `tlr/domain/alarms.py`             | 161        | 1       | 0        | 98.2%    |
-| `tlr/domain/backlog.py`            | 56         | 1       | 0        | 96.8%    |
+| `tlr/domain/backlog.py`            | 58         | 1       | 0        | 96.9%    |
 | `tlr/domain/capacity.py`           | 43         | 0       | 0        | 100.0%   |
-| `tlr/domain/snapshot.py`           | 169        | 6       | 0        | 93.3%    |
+| `tlr/domain/snapshot.py`           | 171        | 6       | 0        | 93.4%    |
 | `tlr/domain/triage.py`             | 72         | 2       | 0        | 95.3%    |
 | `tlr/http.py`                      | 61         | 3       | 0        | 94.8%    |
 | `tlr/imports/__init__.py`          | 0          | 0       | 0        | 100.0%   |
@@ -91,12 +91,12 @@ uv publish
 | `tlr/secrets.py`                   | 46         | 0       | 1        | 100.0%   |
 | `tlr/services.py`                  | 334        | 48      | 0        | 84.2%    |
 | `tlr/sources/__init__.py`          | 0          | 0       | 0        | 100.0%   |
-| `tlr/sources/alarms.py`            | 51         | 1       | 0        | 95.1%    |
+| `tlr/sources/alarms.py`            | 51         | 2       | 0        | 93.4%    |
 | `tlr/sources/linear.py`            | 115        | 0       | 0        | 100.0%   |
 | `tlr/sources/pylon.py`             | 166        | 3       | 0        | 96.0%    |
 | `tlr/sources/sentry.py`            | 64         | 0       | 0        | 100.0%   |
 | `tlr/store.py`                     | 248        | 12      | 0        | 92.4%    |
-| **Totals**                         | 1995       | 99      | 38       | 93.3%    |
+| **Totals**                         | 1999       | 100     | 38       | 93.2%    |
 
-Generated on: 2026-10-07
+Generated on: 2026-12-02
 <!-- {cte} -->
