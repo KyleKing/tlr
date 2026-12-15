@@ -4,4 +4,4 @@ from pprint import pprint
 
 import tlr
 
-pprint(vars(tlr))  # ruff:ignore[p-print]
+pprint(vars(tlr))  # ruff:ignore[pprint]
