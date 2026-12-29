@@ -5,15 +5,15 @@ requires = ["uv_build>=0.9.26,<2.0"]
 [dependency-groups]
 dev = [
   "pytest-recording>=0.15.0",
-  "pytest-xdist>=3.8.0",
-  "types-pyyaml>=6.0.12.20261122",
+  "pytest-xdist>=3.9.0",
+  "types-pyyaml>=6.0.12.20261229",
 ]
 # Template-owned: `copier update` rewrites this group.
 # Add project dependencies to `dev` above or to `[project].dependencies`.
 # Keep these comments so project edits above merge cleanly.
 template = [
-  "calcipy[recommended]>=8.0.0",
-  "corallium>=2.4.0",
+  "calcipy[recommended]>=8.0.1",
+  "corallium>=2.4.1",
   "pyright>=1.1.414",
 ]
 
@@ -26,13 +26,14 @@ classifiers = [
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
 ] # https://pypi.org/classifiers/
 dependencies = [
   "beartype>=0.23.1",
-  "corallium>=2.4.0",
+  "corallium>=2.4.1",
   "duckdb>=2.0.1",
   "httpx>=0.29.0",
-  "platformdirs>=4.14.9",
+  "platformdirs>=4.16.0",
   "polars>=2.2.0",
   "tomlkit>=0.15.3",
 ]
@@ -86,7 +87,7 @@ pythonVersion = "3.13"
 # Docs: https://github.com/charliermarsh/ruff
 # Tip: uv run ruff rule unused-noqa
 line-length = 120
-required-version = ">=0.17.7,<0.18.0"
+required-version = ">=0.17.8,<0.18.0"
 target-version = 'py313'
 
 [tool.ruff.format]

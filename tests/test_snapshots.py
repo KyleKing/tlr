@@ -62,7 +62,10 @@ def test_read_snapshot_rows_missing_file_raises(tmp_path: Path) -> None:
 
 def test_read_snapshot_rows_missing_table_raises(tmp_path: Path) -> None:
     db_path = tmp_path / 'empty.sqlite'
-    sqlite3.connect(db_path).execute('CREATE TABLE unrelated (id INTEGER)').connection.commit()
+    con = sqlite3.connect(db_path)
+    con.execute('CREATE TABLE unrelated (id INTEGER)')
+    con.commit()
+    con.close()
     with pytest.raises(ValueError, match='snapshots'):
         list(snapshots.read_snapshot_rows(db_path))
 
