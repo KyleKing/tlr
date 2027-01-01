@@ -6,7 +6,7 @@ requires = ["uv_build>=0.9.26,<2.0"]
 dev = [
   "pytest-recording>=0.15.0",
   "pytest-xdist>=3.9.0",
-  "types-pyyaml>=6.0.12.20261229",
+  "types-pyyaml>=6.0.12.20261230",
 ]
 # Template-owned: `copier update` rewrites this group.
 # Add project dependencies to `dev` above or to `[project].dependencies`.
